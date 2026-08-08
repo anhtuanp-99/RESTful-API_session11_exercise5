@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+
+    <!-- Định dạng log có màu cho console -->
+    <property name="CONSOLE_PATTERN"
+              value="%d{yyyy-MM-dd HH:mm:ss} %highlight(%-5level) [%thread] %cyan(%logger{36}) - %msg%n" />
+
+    <!-- Định dạng log cho file -->
+    <property name="FILE_PATTERN"
+              value="%d{yyyy-MM-dd HH:mm:ss} %-5level [%thread] %logger{36} - %msg%n" />
+
+    <!-- Đường dẫn file log -->
+    <property name="LOG_FILE" value="logs/patient_web_service" />
+    <property name="EMERGENCY_LOG_FILE" value="logs/emergency" />
+
+
+    <!-- =================== APPENDER 1: CONSOLE (CÓ MÀU) =================== -->
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>${CONSOLE_PATTERN}</pattern>
+        </encoder>
+    </appender>
+
+
+    <!-- =================== APPENDER 2: FILE LOG THÔNG THƯỜNG =================== -->
+    <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_FILE}.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_FILE}.%d{yyyy-MM-dd}.%i.gz</fileNamePattern>
+            <maxFileSize>2MB</maxFileSize>
+            <maxHistory>7</maxHistory>
+        </rollingPolicy>
+        <encoder>
+            <pattern>${FILE_PATTERN}</pattern>
+        </encoder>
+    </appender>
+
+
+    <!-- =================== APPENDER 3: EMERGENCY FILE (CHỈ LƯU ERROR) =================== -->
+    <appender name="EMERGENCY_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${EMERGENCY_LOG_FILE}.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <fileNamePattern>${EMERGENCY_LOG_FILE}.%d{yyyy-MM-dd}.%i.gz</fileNamePattern>
+            <maxFileSize>2MB</maxFileSize>
+            <maxHistory>7</maxHistory>
+        </rollingPolicy>
+        <encoder>
+            <pattern>${FILE_PATTERN}</pattern>
+        </encoder>
+        <filter class="ch.qos.logback.classic.filter.ThresholdFilter">
+            <level>ERROR</level>
+        </filter>
+    </appender>
+
+
+    <!-- =================== ROOT LOGGER =================== -->
+    <root level="INFO">
+        <appender-ref ref="CONSOLE" />
+        <!-- Không cần thêm EMERGENCY_FILE ở root nữa, đã thêm ở logger riêng -->
+    </root>
+
+
+    <!-- =================== LOGGER CHO PACKAGE CODE =================== -->
+    <!-- Ghi log từ package com.tuan.hospital (INFO trở lên) ra FILE -->
+    <!-- Đồng thời, log ERROR được ghi vào EMERGENCY_FILE (nhờ thêm appender này) -->
+    <logger name="com.tuan.hospital" level="INFO" additivity="false">
+        <appender-ref ref="FILE" />
+        <appender-ref ref="EMERGENCY_FILE" />
+    </logger>
+
+</configuration>

@@ -1,0 +1,7 @@
+package com.tuan.hospital.exception;
+
+public class MethodArgumentTypeMismatchException extends RuntimeException {
+    public MethodArgumentTypeMismatchException(String message) {
+        super(message);
+    }
+}
